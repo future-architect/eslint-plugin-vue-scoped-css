@@ -2,7 +2,6 @@ import type { NestingInfo } from "../../utils/selectors.ts";
 import {
   isNestingAtRule,
   findNestingSelectors,
-  isSelectorCombinator,
   findNestingSelector,
 } from "../../utils/selectors.ts";
 import type {
@@ -11,13 +10,11 @@ import type {
   VCSSAtRule,
   VCSS,
 } from "../../ast.ts";
-import { VCSSSelectorCombinator } from "../../ast.ts";
 import type { ResolvedSelectors } from "./css-selector-resolver.ts";
 import {
   CSSSelectorResolver,
   ResolvedSelector,
 } from "./css-selector-resolver.ts";
-import type { PostCSSSPCombinatorNode } from "../../../types.ts";
 
 export class SCSSSelectorResolver extends CSSSelectorResolver {
   /**
@@ -104,33 +101,9 @@ export class SCSSSelectorResolver extends CSSSelectorResolver {
     }
 
     // SCSS css nesting
-    const first = selectorNodes[0];
-    if (isSelectorCombinator(first)) {
-      return this.resolveSelectorForNestConcat(
-        owner,
-        selectorNodes,
-        parentSelectors,
-        container,
-      );
-    }
-
-    // create descendant combinator
-    const comb = new VCSSSelectorCombinator(
-      first.node as PostCSSSPCombinatorNode,
-      {
-        start: first.loc.start,
-        end: first.loc.start,
-      },
-      first.range[0],
-      first.range[0],
-      first.parent as never,
-    );
-    comb.value = " ";
-    comb.selector = " ";
-
-    return this.resolveSelectorForNestConcat(
+    return this.resolveSelectorForImplicitNesting(
       owner,
-      [comb, ...selectorNodes],
+      selectorNodes,
       parentSelectors,
       container,
     );
