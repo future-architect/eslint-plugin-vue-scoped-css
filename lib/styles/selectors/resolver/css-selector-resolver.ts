@@ -20,6 +20,8 @@ import type {
   VCSSSelector,
   VCSSSelectorPseudo,
 } from "../../ast.ts";
+import { VCSSSelectorCombinator } from "../../ast.ts";
+import type { PostCSSSPCombinatorNode } from "../../../types.ts";
 import {
   isVCSSAtRule,
   isVCSSContainerNode,
@@ -187,7 +189,65 @@ export class CSSSelectorResolver {
         container,
       );
     }
+    if (nestingIndex < 0) {
+      // CSS nesting allows omitting `&`: `.a { .b {} }` is `.a .b`.
+      return this.resolveSelectorForImplicitNesting(
+        owner,
+        selectorNodes,
+        parentSelectors,
+        container,
+      );
+    }
     return [new ResolvedSelector(owner, selectorNodes)];
+  }
+
+  /**
+   * Resolve a nested selector without a nesting selector (`&`).
+   * It is handled as if it were prefixed with `& `.
+   * @param {Node[]} selectorNodes the selector
+   * @param {ResolvedSelector[]} parentSelectors parent selectors
+   * @param {Node} container the container node
+   * @returns {ResolvedSelector[]} resolved selectors
+   */
+  protected resolveSelectorForImplicitNesting(
+    owner: ResolvedSelectors,
+    selectorNodes: VCSSSelectorNode[],
+    parentSelectors: ResolvedSelectors | null,
+    container: VCSSAtRule | VCSSStyleRule,
+  ): ResolvedSelector[] {
+    const first = selectorNodes[0];
+    if (!first) {
+      return [new ResolvedSelector(owner, selectorNodes)];
+    }
+    if (isSelectorCombinator(first)) {
+      return this.resolveSelectorForNestConcat(
+        owner,
+        selectorNodes,
+        parentSelectors,
+        container,
+      );
+    }
+
+    // create descendant combinator
+    const comb = new VCSSSelectorCombinator(
+      first.node as PostCSSSPCombinatorNode,
+      {
+        start: first.loc.start,
+        end: first.loc.start,
+      },
+      first.range[0],
+      first.range[0],
+      first.parent as never,
+    );
+    comb.value = " ";
+    comb.selector = " ";
+
+    return this.resolveSelectorForNestConcat(
+      owner,
+      [comb, ...selectorNodes],
+      parentSelectors,
+      container,
+    );
   }
 
   /**
