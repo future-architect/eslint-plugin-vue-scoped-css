@@ -24,6 +24,27 @@
     ],
     [
         {
+            "type": "VCSSClassSelector",
+            "loc": {
+                "start": {
+                    "line": 5,
+                    "column": 0
+                },
+                "end": {
+                    "line": 5,
+                    "column": 4
+                }
+            },
+            "start": 50,
+            "end": 54,
+            "range": [
+                50,
+                54
+            ],
+            "value": "foo",
+            "selector": ".foo"
+        },
+        {
             "type": "VCSSSelectorCombinator",
             "loc": {
                 "start": {
@@ -68,6 +89,27 @@
     ],
     [
         {
+            "type": "VCSSClassSelector",
+            "loc": {
+                "start": {
+                    "line": 5,
+                    "column": 0
+                },
+                "end": {
+                    "line": 5,
+                    "column": 4
+                }
+            },
+            "start": 50,
+            "end": 54,
+            "range": [
+                50,
+                54
+            ],
+            "value": "foo",
+            "selector": ".foo"
+        },
+        {
             "type": "VCSSSelectorCombinator",
             "loc": {
                 "start": {
@@ -111,6 +153,48 @@
         }
     ],
     [
+        {
+            "type": "VCSSClassSelector",
+            "loc": {
+                "start": {
+                    "line": 5,
+                    "column": 0
+                },
+                "end": {
+                    "line": 5,
+                    "column": 4
+                }
+            },
+            "start": 50,
+            "end": 54,
+            "range": [
+                50,
+                54
+            ],
+            "value": "foo",
+            "selector": ".foo"
+        },
+        {
+            "type": "VCSSSelectorCombinator",
+            "loc": {
+                "start": {
+                    "line": 10,
+                    "column": 2
+                },
+                "end": {
+                    "line": 10,
+                    "column": 2
+                }
+            },
+            "start": 88,
+            "end": 88,
+            "range": [
+                88,
+                88
+            ],
+            "value": " ",
+            "selector": " "
+        },
         {
             "type": "VCSSClassSelector",
             "loc": {
