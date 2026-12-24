@@ -110,6 +110,27 @@ tester.run("no-unused-selector", rule as any, {
         .foo { @nest .bar&-baz {} }
         </style>
         `,
+    // CSS nesting without `&`
+    `
+        <template>
+            <div class="foo">
+                <div class="bar"/>
+            </div>
+        </template>
+        <style scoped>
+        .foo { .bar {} }
+        .foo { > .bar {} }
+        </style>
+        `,
+    `
+        <template>
+            <div class="foo"/>
+        </template>
+        <style scoped>
+        .foo { :deep(.content) { .bar {} } }
+        .foo :deep(.content) { .baz { span {} } }
+        </style>
+        `,
     // expressions
     `
         <template>
@@ -592,6 +613,29 @@ tester.run("no-unused-selector", rule as any, {
     },
   ],
   invalid: [
+    {
+      code: `
+            <template>
+                <div>
+                    <div class="foo"/>
+                    <div class="bar"/>
+                </div>
+            </template>
+            <style scoped>
+            .foo { > .bar {} }
+            </style>
+            `,
+      errors: [
+        {
+          messageId: "unused",
+          data: { selector: ".foo>.bar" },
+          line: 9,
+          column: 13,
+          endLine: 9,
+          endColumn: 26,
+        },
+      ],
+    },
     {
       code: `
             <template>
